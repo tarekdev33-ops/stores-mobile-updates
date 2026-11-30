@@ -5,14 +5,16 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const {webcrypto} = require('node:crypto');
 
-const source = fs.readFileSync(process.env.STORES_CONSOLE_SOURCE || path.join(__dirname, '../index.html'), 'utf8');
+const source = fs.readFileSync(process.env.STORES_CONSOLE_SOURCE || path.join(__dirname, '../console.html'), 'utf8');
 const section = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
 const feed = () => ({schema: 1, revision: 7, validUntil: '2027-11-17T00:00:00Z', notices: [], appearance: null});
 const denied = (status = 403, message = 'Resource not accessible by personal access token', headers = {}) => ({status, message, headers});
 const deferred = () => {let resolve; const promise = new Promise(r => {resolve = r;}); return {promise, resolve};};
 const response = (data, status = 200, headers = {}) => ({ok: status >= 200 && status < 300, status, headers: {get: key => headers[key.toLowerCase()] ?? null}, json: async () => data});
 
-function harness({editor = false} = {}) {
+function harness({editor = false, resto = false} = {}) {
+  const configPath = resto ? 'resto-config.json' : 'config.json';
+
   const elements = new Map(), saved = new Map(), listeners = new Map(), calls = [];
   const remote = {state: feed(), sha: 'feed-7', tree: 'tree-7', commit: 'commit-7'};
   const controls = {probeError: null, putError: null, intercept: null};
@@ -47,13 +49,13 @@ function harness({editor = false} = {}) {
       if (controls.intercept) {const result = controls.intercept(call); if (result) return result;}
       if (endpoint === 'git/ref/heads/main') return response({object: {sha: remote.commit}});
       if (endpoint.startsWith('git/commits/')) return response({tree: {sha: remote.tree}});
-      if (endpoint.startsWith('git/trees/')) return response({tree: [{path: 'config.json', mode: '100644', type: 'blob', sha: remote.sha}]});
+      if (endpoint.startsWith('git/trees/')) return response({tree: [{path: configPath, mode: '100644', type: 'blob', sha: remote.sha}]});
       if (endpoint === 'git/trees') return controls.probeError
         ? response({message: controls.probeError.message}, controls.probeError.status, controls.probeError.headers)
         : response({sha: remote.tree});
-      if (endpoint === 'contents/config.json' && options.method === 'GET') return response({sha: remote.sha, content: Buffer.from(JSON.stringify(remote.state)).toString('base64')});
+      if (endpoint === 'contents/' + configPath && options.method === 'GET') return response({sha: remote.sha, content: Buffer.from(JSON.stringify(remote.state)).toString('base64')});
       if (options.method === 'PUT' && controls.putError) return response({message: controls.putError.message}, controls.putError.status, controls.putError.headers);
-      if (endpoint === 'contents/config.json' && options.method === 'PUT') {
+      if (endpoint === 'contents/' + configPath && options.method === 'PUT') {
         remote.state = JSON.parse(Buffer.from(call.body.content, 'base64').toString());
         remote.sha = 'published-feed';
         return response({content: {sha: remote.sha}});
@@ -64,7 +66,9 @@ function harness({editor = false} = {}) {
     }
   };
   vm.createContext(context);
-  vm.runInContext("const repo='tarekdev33-ops/stores-mobile-updates';let auth='',sha=null,state=" + JSON.stringify(feed()) + ",noticeImageUrl='',iconImageUrl='',nameImageUrl='';const uploads=new Map();let loads=0;function status(s){$('status').textContent=s}function validate(){}function update(){}function load(s){state=s;loads++}function fresh(){$('title').value=''}", context);
+  vm.runInContext("const repo='tarekdev33-ops/stores-mobile-updates', configPath="+JSON.stringify(configPath)+
+    ",isResto="+resto+", artworkFolder="+JSON.stringify(resto?'assets/resto-campaigns/':'assets/campaigns/')+
+    ",productId="+JSON.stringify(resto?'resto':'stores')+";let auth='',sha=null,state=" + JSON.stringify(feed()) + ",noticeImageUrl='',iconImageUrl='',nameImageUrl='';const uploads=new Map();let loads=0;function status(s){$('status').textContent=s}function validate(){}function update(){}function load(s){state=s;loads++}function fresh(){$('title').value=''}", context);
   for (const script of [
     section('function githubFailureKind(', 'function decode('),
     section('function decode(', 'function load('),
@@ -171,7 +175,7 @@ test('direct styling enables appearance, keeps a manual schedule and respects ex
 
 test('the dashboard removes device selectors, preserves old announcement audiences and defaults new ones to all', async () => {
   assert.match(source, /<title>داش بورد ستورز<\/title>/);
-  assert.match(source, /<h1>داش بورد ستورز<\/h1>/);
+  assert.match(source, /<h1 id="productTitle">لوحة إعلانات ستورز<\/h1>/);
   assert.doesNotMatch(source, /<select\b[^>]*\bid="(?:role|targetRole)"/);
   const h = harness({editor: true});
   h.remote.state.notices = [{
@@ -356,4 +360,25 @@ test('publish rechecks the current source before artwork upload and stops a stal
   assert.equal(h.$('publish').disabled, true);
   assert.equal(h.$('reloadPublished').hidden, false);
   assert.equal(h.$('title').value, 'unsaved form text');
+});
+
+test('Resto signs and publishes only its own feed and artwork', async () => {
+  const h = harness({resto: true});
+  await h.connect();
+  const probe = h.calls.find(call => call.endpoint === 'git/trees');
+  assert.equal(probe.body.tree[0].path, 'resto-config.json');
+  const imageUrl = 'https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/main/assets/resto-campaigns/demo.webp';
+  h.run("state.notices.push({id:'demo',imageUrl:" + JSON.stringify(imageUrl) +
+    "});uploads.set(" + JSON.stringify(imageUrl) +
+    ",{path:'assets/resto-campaigns/demo.webp',content:'c2FtcGxl'})");
+  await h.publish();
+  const writes = h.calls.filter(call => call.method === 'PUT');
+  assert.deepEqual(writes.map(call => call.endpoint), [
+    'contents/assets/resto-campaigns/demo.webp',
+    'contents/resto-config.json'
+  ]);
+  assert.equal(h.remote.state.revision, 8);
+  await assert.rejects(h.run("github('PUT', {}, 'config.json')"));
+  await assert.rejects(h.run("github('PUT', {}, 'assets/campaigns/demo.webp')"));
+  await assert.rejects(h.run("github('PUT', {}, 'print-templates.json')"));
 });
