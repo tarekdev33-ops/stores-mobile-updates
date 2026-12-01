@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 5,
-  "validUntil": "2027-12-01T07:54:57.905Z",
+  "revision": 6,
+  "validUntil": "2027-12-01T07:58:44.871Z",
   "notices": [
     {
       "id": "notice_6d1ea7a8-705f-45b6-ab80-43004b120f55",
@@ -20,10 +20,10 @@
     "start": "2026-12-01T07:46:00.000Z",
     "end": "2026-12-08T07:47:00.000Z",
     "role": "all",
-    "color": "#ff0000",
-    "textColor": "#edf2f7",
+    "color": "#4dcece",
+    "textColor": "#00ff00",
     "brandMode": "color",
-    "brandTarget": "icon",
+    "brandTarget": "name",
     "decoration": "crescent",
     "motion": true
   }
