@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 8,
-  "validUntil": "2027-12-01T08:01:52.689Z",
+  "revision": 9,
+  "validUntil": "2027-12-01T08:06:32.991Z",
   "notices": [
     {
       "id": "notice_6d1ea7a8-705f-45b6-ab80-43004b120f55",
@@ -23,8 +23,8 @@
     "color": "#4dcece",
     "textColor": "#00ff00",
     "brandMode": "color",
-    "brandTarget": "name",
-    "decoration": "crescent",
+    "brandTarget": "both",
+    "decoration": "gift",
     "motion": true
   }
 }
