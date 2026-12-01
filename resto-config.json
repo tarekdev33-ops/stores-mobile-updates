@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 3,
-  "validUntil": "2027-12-01T07:51:40.736Z",
+  "revision": 4,
+  "validUntil": "2027-12-01T07:51:55.213Z",
   "notices": [],
   "appearance": {
     "start": "2026-12-01T07:46:00.000Z",
@@ -11,7 +11,7 @@
     "textColor": "#edf2f7",
     "brandMode": "color",
     "brandTarget": "icon",
-    "decoration": "none",
+    "decoration": "crescent",
     "motion": true
   }
 }
