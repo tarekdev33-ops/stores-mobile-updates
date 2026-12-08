@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 23,
+  "revision": 24,
   "validUntil": "2027-12-06T09:13:50.390Z",
   "notices": [
     {
@@ -43,18 +43,6 @@
         }
       },
       "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/main/assets/campaigns/5d4f5268-5079-47fb-9bb5-1b3cb8eeab65.webp"
-    },
-    {
-      "id": "notice_69d40210-d86b-405b-baed-3ff4804f9d6a",
-      "start": "2026-12-06T09:11:00.000Z",
-      "end": "2026-12-13T09:12:00.000Z",
-      "role": "all",
-      "texts": {
-        "ar": {
-          "title": "Meta",
-          "body": "Metapuls "
-        }
-      }
     }
   ],
   "appearance": {
