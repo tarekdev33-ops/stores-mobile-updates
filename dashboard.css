@@ -87,3 +87,10 @@ noscript a { color: #b5faf5; }
   [role="tab"] { flex: 1; padding-inline: 10px; }
   .open-dashboard { padding-inline: 12px; }
 }
+
+#tab-zoumourd{--accent:#f4bd63}
+#tab-contractor{--accent:#89c2ff}
+#tab-resto{--accent:#ff9966}
+[role=tab][aria-selected=true]{color:var(--accent,#66e3d6);border-color:currentColor;background:color-mix(in srgb,currentColor 13%,#0b151c)}
+@media(max-width:850px){.dashboard-header{grid-template-columns:1fr auto}[role=tablist]{grid-column:1/-1;grid-row:2}[role=tab]{flex:1;padding-inline:4px;min-width:0}}
+@media(max-width:420px){.dashboard-header{padding:10px;font-size:14px}}

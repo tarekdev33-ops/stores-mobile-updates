@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync('index.html','utf8');
+const source=fs.readFileSync('console.html','utf8');
 for(const match of source.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
 const functions=source.slice(source.indexOf('function versionParts('),source.indexOf('function renderDeliveryHealth('));
 const sandbox={Date};vm.createContext(sandbox);vm.runInContext(functions,sandbox);
