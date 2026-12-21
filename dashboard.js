@@ -1,5 +1,16 @@
 'use strict';
 
+const modes=new URLSearchParams(location.search).getAll('channel');
+if(modes.length>1||(modes.length&&!['test','production'].includes(modes[0])))throw Error('Invalid channel');
+const qa=modes[0]==='test';
+const modeLink=document.querySelector('#channelSwitch');
+if(qa){
+  modeLink.textContent='العودة إلى النشر العام';
+  modeLink.href='?channel=production';
+  document.querySelector('#channelTitle').textContent='اختبار معزول • QA';
+  document.querySelector('#batch input[value="resto"]').disabled=true;
+  for(const panel of document.querySelectorAll('[role="tabpanel"]'))panel.dataset.dashboard+='&channel=test';
+}
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 const openDashboard = document.querySelector('#open-dashboard');
 
@@ -66,12 +77,12 @@ sendBatch.onclick=async()=>{
      const api=frame?.contentWindow?.mpBatch;
      if(!api)throw Error('افتح التطبيق أولاً • '+input.value);
      const info=api.check();
-     if(info.productId!==input.value)throw Error('تطبيق مختلف');
+     if(info.productId!==input.value||info.publishBranch!==(qa?'qa/mp-integration-20261221':'main'))throw Error('تطبيق مختلف');
      return {api,info};
    });
    if(!list.length)throw Error('حدّد تطبيقاً واحداً على الأقل');
    const revisions=list.map(x=>x.info.productId+' → '+(x.info.revision+1));
-   if(!confirm('تأكيد النشر للجمهور؟\n'+revisions.join('\n')))return;
+   if(!confirm((qa?'تأكيد نشر الاختبار فقط؟':'تأكيد النشر للجمهور؟')+'\n'+revisions.join('\n')))return;
    const results=[];
    for(const {api,info} of list){
      let ok=false;

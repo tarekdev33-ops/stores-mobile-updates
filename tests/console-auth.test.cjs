@@ -70,7 +70,7 @@ function harness({editor = false, resto = false} = {}) {
     }
   };
   vm.createContext(context);
-  vm.runInContext("const repo='tarekdev33-ops/stores-mobile-updates', configPath="+JSON.stringify(configPath)+
+  vm.runInContext("const testChannel=false,channelLocked=false,publishBranch='main',repo='tarekdev33-ops/stores-mobile-updates',rawRoot='https://raw.githubusercontent.com/'+repo+'/main/', configPath="+JSON.stringify(configPath)+
     ",isResto="+resto+", artworkFolder="+JSON.stringify(resto?'assets/resto-campaigns/':'assets/campaigns/')+
     ",productId="+JSON.stringify(resto?'resto':'stores')+";let auth='',sha=null,state=" + JSON.stringify(feed()) + ",noticeImageUrl='',iconImageUrl='',nameImageUrl='';const uploads=new Map();let loads=0;function status(s){$('status').textContent=s}function validate(){}function update(){}function load(s){state=s;loads++}function fresh(){$('title').value=''}", context);
   for (const script of [
@@ -385,4 +385,17 @@ test('Resto signs and publishes only its own feed and artwork', async () => {
   await assert.rejects(h.run("github('PUT', {}, 'config.json')"));
   await assert.rejects(h.run("github('PUT', {}, 'assets/campaigns/demo.webp')"));
   await assert.rejects(h.run("github('PUT', {}, 'print-templates.json')"));
+});
+
+test('publisher refuses a branch mismatch even with a valid writer',async()=>{
+ const h=harness();await h.connect();
+ await assert.rejects(h.run("github('PUT',{branch:'qa/mp-integration-20261221'},'config.json')"));
+ assert.equal(h.calls.some(c=>c.method==='PUT'),false);
+});
+test('an oversized feed cannot leave orphaned images or overwrite a valid revision',async()=>{
+ const h=harness();await h.connect();
+ h.run("state.notices.push({id:'big',texts:{ar:{title:'test',body:'x'.repeat(262144)}}})");
+ await h.publish();
+ assert.equal(h.calls.some(c=>c.method==='PUT'),false);
+ assert.equal(h.remote.state.revision,7);
 });

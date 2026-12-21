@@ -138,7 +138,7 @@ const mpQa=[
 ];
 for(const r of mpQa){
  const repo='tarekdev33-ops/'+(r.p==='zoumourd'?'zoumourd':'stores')+'-mobile-updates';
- const api=runInNewContext(codec+';({readFeed,validate})',{URL,productId:r.p,repo});
+ const api=runInNewContext(codec+';({readFeed,validate})',{URL,testChannel:true,productId:r.p,repo,rawRoot:'https://raw.githubusercontent.com/'+repo+'/'+r.head+'/'});
  const get=async path=>{
   const res=await fetch('https://raw.githubusercontent.com/'+repo+'/'+r.head+'/'+path);
   if(!res.ok)throw Error(path+' '+res.status);

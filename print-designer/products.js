@@ -32,5 +32,10 @@ const mpDesigner = (() => {
    const native=(id==='stores'&&['transfer','accountStatement'].includes(kind))||(id==='zoumourd'&&kind==='statement');
    if(native)return structuredClone(mpLayouts[kind+'-'+paper]);
  }
- return {id,fields,columns,validate,preset,kinds:Object.fromEntries(supported[id].map(k=>[k,labels[k]]))};
+ const qa=new URLSearchParams(location.search).get('channel')==='test';
+ if(qa){
+   document.querySelector('header a').href='../?channel=test#'+id;
+   document.querySelector('h1').textContent+=' • اختبار';
+ }
+ return {id,scope:qa?id+'.test':id,fields,columns,validate,preset,kinds:Object.fromEntries(supported[id].map(k=>[k,labels[k]]))};
 })();

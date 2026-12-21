@@ -6,14 +6,14 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#101b23">
   <title>لوحة الإعلانات · Meta Plus</title>
-  <link rel="stylesheet" href="dashboard.css?v=mp1">
+  <link rel="stylesheet" href="dashboard.css?v=mp2">
   <script defer src="dashboard.js"></script>
 </head>
 <body>
   <header class="dashboard-header">
     <div class="heading">
       <h1>لوحة الإعلانات</h1>
-      <span lang="en" dir="ltr">Meta Plus</span>
+      <span id="channelTitle" dir="ltr">Meta Plus</span><a style="color:#9fe4db;font-size:.85rem" id="channelSwitch" href="?channel=test">فتح الاختبار المعزول</a>
     </div>
     <nav role="tablist" aria-label="التطبيقات">
       <button type="button" role="tab" id="tab-stores" aria-controls="panel-stores" aria-selected="true">ستورز</button>
@@ -21,7 +21,7 @@
       <button type="button" role="tab" id="tab-contractor" aria-controls="panel-contractor" aria-selected="false" tabindex="-1">المقاول</button>
       <button type="button" role="tab" id="tab-resto" aria-controls="panel-resto" aria-selected="false" tabindex="-1">ريستو</button>
     </nav>
-    <a class="open-dashboard" id="open-dashboard" href="console.html?v=mp1" target="_blank" rel="noopener">فتح ستورز ↗</a>
+    <a class="open-dashboard" id="open-dashboard" href="console.html?v=mp2" target="_blank" rel="noopener">فتح ستورز ↗</a>
   </header>
   <details id="batch"><summary>النشر الانتقائي</summary>
     <p>افتح التطبيقات المطلوبة أولاً. تُنشر مسودة كل تطبيق في ملفه المستقل. قد ينجح بعضها فقط.</p>
@@ -33,18 +33,18 @@
     <output id="batchReport" aria-live="polite"></output>
   </details>
   <main>
-    <section role="tabpanel" id="panel-stores" aria-labelledby="tab-stores" data-dashboard="console.html?v=mp1"></section>
-    <section role="tabpanel" id="panel-zoumourd" aria-labelledby="tab-zoumourd" data-dashboard="console.html?v=mp1&amp;app=zoumourd" hidden></section>
-    <section role="tabpanel" id="panel-contractor" aria-labelledby="tab-contractor" data-dashboard="console.html?v=mp1&amp;app=contractor" hidden></section>
-    <section role="tabpanel" id="panel-resto" aria-labelledby="tab-resto" data-dashboard="console.html?v=mp1&amp;app=resto" hidden></section>
+    <section role="tabpanel" id="panel-stores" aria-labelledby="tab-stores" data-dashboard="console.html?v=mp2"></section>
+    <section role="tabpanel" id="panel-zoumourd" aria-labelledby="tab-zoumourd" data-dashboard="console.html?v=mp2&amp;app=zoumourd" hidden></section>
+    <section role="tabpanel" id="panel-contractor" aria-labelledby="tab-contractor" data-dashboard="console.html?v=mp2&amp;app=contractor" hidden></section>
+    <section role="tabpanel" id="panel-resto" aria-labelledby="tab-resto" data-dashboard="console.html?v=mp2&amp;app=resto" hidden></section>
   </main>
   <noscript>
     <p>روابط لوحات الإعلانات</p>
     <ul>
-      <li><a href="console.html?v=mp1">ستورز</a></li>
-      <li><a href="console.html?v=mp1&amp;app=zoumourd">زمرد</a></li>
-      <li><a href="console.html?v=mp1&amp;app=contractor">المقاول</a></li>
-      <li><a href="console.html?v=mp1&amp;app=resto">ريستو</a></li>
+      <li><a href="console.html?v=mp2">ستورز</a></li>
+      <li><a href="console.html?v=mp2&amp;app=zoumourd">زمرد</a></li>
+      <li><a href="console.html?v=mp2&amp;app=contractor">المقاول</a></li>
+      <li><a href="console.html?v=mp2&amp;app=resto">ريستو</a></li>
     </ul>
   </noscript>
 </body>
