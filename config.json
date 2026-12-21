@@ -1,60 +1,61 @@
 {
   "schema": 1,
-  "revision": 26,
-  "validUntil": "2027-12-21T07:40:14.955Z",
+  "revision": 27,
+  "validUntil": "2027-02-01T00:00:00.000Z",
   "notices": [
     {
-      "id": "notice_34583233-3921-4085-a7f5-fa19dab4c2bd",
-      "start": "2026-11-04T20:38:00.000Z",
-      "end": "2026-11-11T20:35:00.000Z",
+      "id": "qa_stores_1",
+      "start": "2026-12-21T09:00:00.000Z",
+      "end": "2026-12-28T09:00:00.000Z",
       "role": "all",
+      "priority": 8,
+      "popup": true,
+      "repeatDays": 1,
       "texts": {
         "ar": {
-          "title": "سيتوفر قريبا",
-          "body": "نسخة جديدة من تطبيق ستورز ستتوفر قريبا"
+          "title": "اختبار stores",
+          "body": "قناة الاختبار المعزولة 1"
+        },
+        "en": {
+          "title": "QA stores",
+          "body": "Isolated test channel 1"
         }
       },
-      "minVersion": "0.7.8",
-      "maxVersion": "0.8.5",
-      "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/main/assets/campaigns/fa5c2db8-930a-4ee9-b4e5-52a79a5f63a7.webp"
+      "minVersion": "0.1.0",
+      "maxVersion": "9.9.9",
+      "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/3caecc7d7a99b83382a7e46b25db4413ea4b889d/assets/campaigns/qa_20261221.webp",
+      "url": "https://github.com/tarekdev33-ops/stores-mobile-updates"
     },
     {
-      "id": "notice_939bacb5-54d9-4769-b003-e5a769d0a58b",
-      "start": "2026-11-05T11:03:00.000Z",
-      "end": "2026-11-12T11:04:00.000Z",
-      "role": "all",
+      "id": "next_stores",
+      "start": "2026-12-25T00:00:00.000Z",
+      "end": "2026-12-28T09:00:00.000Z",
+      "role": "terminal",
+      "priority": 2,
+      "popup": false,
       "texts": {
         "ar": {
-          "title": "as",
-          "body": "dasd"
+          "title": "اختبار",
+          "body": "اختبار مجدول"
+        },
+        "en": {
+          "title": "Test",
+          "body": "Scheduled campaign"
         }
-      },
-      "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/main/assets/campaigns/112318bf-a59d-4a32-a0cb-39184b646d18.webp"
-    },
-    {
-      "id": "notice_47893301-cdc5-4052-9625-0ee97a963b63",
-      "start": "2026-11-25T08:59:00.000Z",
-      "end": "2026-11-25T09:48:00.000Z",
-      "role": "all",
-      "texts": {
-        "ar": {
-          "title": "اسعد",
-          "body": "مرحبا "
-        }
-      },
-      "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/main/assets/campaigns/5d4f5268-5079-47fb-9bb5-1b3cb8eeab65.webp"
+      }
     }
   ],
   "appearance": {
-    "start": "2026-12-21T07:31:00.000Z",
-    "end": "2026-12-28T07:32:00.000Z",
+    "start": "2026-12-21T09:00:00.000Z",
+    "end": "2026-12-28T09:00:00.000Z",
     "role": "all",
-    "color": "#ff0000",
-    "textColor": "#edf2f7",
     "brandMode": "color",
-    "brandTarget": "icon",
-    "decoration": "sparkles",
+    "brandTarget": "both",
+    "color": "#008987",
+    "textColor": "#607b91",
+    "decoration": "gift",
     "motion": true
   },
-  "product": "stores"
+  "product": "stores",
+  "protocolVersion": 1
 }

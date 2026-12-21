@@ -1,5 +1,26 @@
 {
   "schema": 1,
-  "revision": 0,
-  "templates": []
+  "revision": 1,
+  "product": "stores",
+  "protocolVersion": 1,
+  "templates": [
+    {
+      "schema": 1,
+      "id": "qa_stores_receipt",
+      "name": "QA stores 1",
+      "kind": "receipt",
+      "paper": "a4",
+      "columns": [
+        "total",
+        "price",
+        "quantity",
+        "unit",
+        "name",
+        "code"
+      ],
+      "path": "assets/print-templates/qa_stores_1.json",
+      "sha256": "3cf35aa5d86bce06835715688c3231e55e412f3a23a05e0ac389b4b2c683f89f",
+      "updatedAt": "2026-12-21T09:27:52.497Z"
+    }
+  ]
 }
