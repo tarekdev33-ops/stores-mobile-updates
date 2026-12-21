@@ -1,0 +1,174 @@
+'use strict';
+(() => {
+  const run=(id,fn)=>{$(id).onclick=async()=>{
+    $(id).disabled=true;
+    try {await fn()}catch(e){status(e.message)}finally{$(id).disabled=false}
+  }};
+  const requirePublisher=()=>{
+    if(!auth||!sha||!writeReady||publishing)throw Error('اتصل بالنشر وتحقق من آخر مراجعة');
+  };
+  const selected=()=>{
+    const i=$('edit').value;
+    if(!i||!state.notices[i])throw Error('اختر إعلاناً من القائمة');
+    return state.notices[i];
+  };
+  const db=new Promise((ok,fail)=>{
+    const req=indexedDB.open('metaplus.drafts.v1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('drafts');
+    req.onsuccess=()=>ok(req.result);
+    req.onerror=()=>fail(req.error);
+  });
+  db.catch(()=>{});
+  async function local(action){
+    const conn=await db;
+    return new Promise((ok,fail)=>{
+      const tx=conn.transaction('drafts','readwrite');
+      const op=action(tx.objectStore('drafts'));
+      tx.oncomplete=()=>ok(op.result);
+      tx.onabort=()=>fail(tx.error);
+    });
+  }
+  const describe=d=>$('localState').textContent=d?'نسخة محلية • '+new Date(d.saved).toLocaleString()+' • '+d.data.revision:'لا توجد نسخة محلية';
+  const get=()=>local(s=>s.get(productId));
+  get().then(describe).catch(()=>describe(null));
+  const fields=['edit',...noticeInputIds,...appearanceInputIds].filter(key=>$(key)&&$(key).type!=='file');
+  let timer;
+  async function save(){
+    clearTimeout(timer);
+    const form=Object.fromEntries(fields.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]));
+    const d={product:productId,data:structuredClone(state),baseSha,form,saved:Date.now(),uploads:[...uploads],noticeImageUrl,iconImageUrl,nameImageUrl,appearanceEdited};
+    await local(s=>s.put(d,productId));describe(d);
+  }
+  const schedule=()=>{
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(hasDraftChanges())save().catch(()=>status('تعذّر حفظ المسودة محلياً'))},650);
+  };
+  window.onCampaignUpdate=schedule;
+  document.addEventListener('input',e=>{if(fields.includes(e.target.id))schedule()});
+  document.addEventListener('change',e=>{if(e.target.type==='file')schedule()});
+  run('saveLocal',save);
+  run('clearLocal',async()=>{clearTimeout(timer);await local(s=>s.delete(productId));describe(null)});
+  run('restoreLocal',async()=>{
+    const d=await get();
+    if(!d||d.product!==productId)throw Error('لا توجد مسودة لهذا التطبيق');
+    if(d.baseSha&&baseSha!==d.baseSha)throw Error('تختلف المراجعة المنشورة. راجع النسخة الحالية قبل الاسترجاع.');
+    if(!confirm('استرجاع النسخة المحلية بدلاً من حقول التحرير الحالية؟'))return;
+    validate(d.data);
+    const revision=state.revision;
+    uploads.clear();
+    for(const [url,file] of d.uploads){
+      if(!file.path.startsWith(artworkFolder)||url!=='https://raw.githubusercontent.com/'+repo+'/main/'+file.path)throw Error('مسار غير صالح');
+      const bytes=Uint8Array.from(atob(file.content),x=>x.charCodeAt(0));
+      uploads.set(url,{...file,preview:URL.createObjectURL(new Blob([bytes],{type:'image/webp'}))});
+    }
+    load({...d.data,revision});
+    for(const k of fields)if(k in d.form)$(k)[$(k).type==='checkbox'?'checked':'value']=d.form[k];
+    noticeImageUrl=d.noticeImageUrl;iconImageUrl=d.iconImageUrl;nameImageUrl=d.nameImageUrl;
+    appearanceEdited=d.appearanceEdited;draftTouched=true;brandOptions();imagePreview();preview();
+  });
+  run('duplicateNotice',()=>{
+    const copy=structuredClone(selected());
+    copy.id='notice_'+crypto.randomUUID();
+    const next={...state,notices:[...state.notices,copy]};
+    validate(next);state=next;draftTouched=true;update();edit(state.notices.length-1);
+  });
+  for(const [id,decoration,color] of [['ramadan','crescent','#238065'],['eid','gift','#c39137']]){
+    run(id,()=>{
+      $('appearance').checked=true;$('brandMode').value='color';$('brandTarget').value='both';
+      $('color').value=color;$('textColor').value=accent;$('decoration').value=decoration;$('motion').checked=true;
+      dates('appearance');brandOptions();appearanceEdited=true;draftTouched=true;schedule();
+    });
+  }
+  $('releaseVersion').value=version;
+  $('releaseStatus').textContent=brand+' • '+version+' • '+configPath+' • '+catalogFile;
+  run('releaseDraft',()=>{
+    const v=$('releaseVersion').value.trim(),url=$('releaseLink').value.trim();
+    versionParts(v);validateImage(url);
+    const parts=versionParts(v);
+    let i=2;while(i>=0&&!parts[i]){parts[i]=9999;i--}
+    if(i<0)throw Error('رقم إصدار غير صالح');
+    parts[i]--;fresh();
+    $('title').value='تحديث '+productName+' '+v;$('body').value='يتوفر إصدار جديد للتنزيل';
+    $('titleEn').value=brand+' '+v;$('bodyEn').value='An update is available for download.';
+    $('url').value=url;$('maxVersion').value=parts.join('.');preview();draftTouched=true;schedule();
+    $('title').scrollIntoView({block:'center'});
+  });
+  const historyFile=()=>$('historyKind').value==='feed'?configPath:catalogFile;
+  $('historyKind').onchange=()=>{$('historyList').replaceChildren();$('historyOutput').textContent=''};
+  run('historyLoad',async()=>{
+    requirePublisher();
+    const path=historyFile(), rows=await githubApi('GET','commits?sha=main&per_page=40&path='+encodeURIComponent(path));
+    if(path!==historyFile())return;
+    $('historyList').replaceChildren(...rows.map(x=>new Option(x.commit.author.date+' • '+x.sha.slice(0,8),x.sha)));
+  });
+  async function compare(){
+    requirePublisher();
+    const path=historyFile(),ref=$('historyList').value;
+    if(!/^[a-f0-9]{40}$/.test(ref))throw Error('اختر مراجعة');
+    const session=publisherSession();
+    const file=await githubApi('GET','contents/'+path+'?ref='+ref,undefined,session);
+    const past=JSON.parse(decode(file.content));
+    if(past.product!==undefined&&past.product!==productId)throw Error('منتج مختلف');
+    if(past.protocolVersion!==undefined&&(past.protocolVersion!==1||past.product!==productId))throw Error('إصدار غير صالح');
+    let current=state,prior,latest;
+    if(path===configPath){prior=readFeed(past);validate(prior)}
+    else{
+      latest=await github('GET',undefined,path,session);
+      current=JSON.parse(decode(latest.content));prior=past;
+      for(const t of [prior,current]){
+        if(t.schema!==1||!Array.isArray(t.templates)||!Number.isSafeInteger(t.revision)||t.templates.length>100||
+          (t.product!==undefined&&t.product!==productId)||(t.protocolVersion!==undefined&&(t.protocolVersion!==1||t.product!==productId)))throw Error('فهرس غير صالح');
+        for(const item of t.templates)if(!item.path.startsWith(printPath('assets/print-templates/'))||!/^[-_a-zA-Z0-9]+\.json$/.test(item.path.slice(printPath('assets/print-templates/').length))||!/^[a-f0-9]{64}$/.test(item.sha256))throw Error('قالب غير صالح');
+      }
+    }
+    assertPublisherSession(session);
+    $('historyOutput').textContent=JSON.stringify({current,prior},null,2);
+    return {session,path,current,prior,latest};
+  }
+  run('historyCompare',compare);
+  run('historyRestore',async()=>{
+    const {session,path,current,prior,latest}=await compare();
+    if(path===configPath){
+      if(state!==current||!confirm('استرجاع المراجعة كمسودة؟ يلزم النشر لتفعيلها.'))return;
+      load({...prior,revision:current.revision});fresh();draftTouched=true;schedule();return;
+    }
+    if(!confirm('نشر الفهرس السابق كمراجعة جديدة؟'))return;
+    const next={...prior,revision:current.revision+1,product:productId,protocolVersion:1};
+    await github('PUT',{message:'Restore '+productId+' template catalog',sha:latest.sha,branch:'main',content:encode(JSON.stringify(next))},path,session);
+    status('تم استرجاع الفهرس');
+  });
+  // Set only after provisioning the independent service. Never read this from a URL or storage.
+  const deliveryOrigin='';
+  $('deliveryState').textContent=deliveryOrigin?'إحصائيات القبول والاستلام والقراءة':'خدمة الإرسال غير مهيأة. لا تتوفر إحصائيات.';
+  for(const id of ['operator','probe','dispatch'])$(id).disabled=!deliveryOrigin;
+  async function backend(body){
+    const token=$('operator').value.trim(),channel=$('channel').value;
+    if(!deliveryOrigin||!/^mp1_[\w-]{43}$/.test(token))throw Error('تحقق من إعدادات الإرسال');
+    const res=await fetch(deliveryOrigin+'/v1/'+(body?'push':'status?product='+productId+'&channel='+channel),{
+      method:body?'POST':'GET',redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000),
+      headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},
+      body:body?JSON.stringify({...body,product:productId,channel}):undefined});
+    const data=await res.json();
+    if(!res.ok||!data.ok||data.product!==productId||data.channel!==channel)throw Error('فشل التحقق من الاستجابة '+res.status);
+    $('deliveryOutput').textContent=JSON.stringify(data,null,2);
+  }
+  run('probe',()=>backend());
+  run('dispatch',async()=>{
+    requirePublisher();
+    const n=selected(),channel=$('channel').value;
+    if(!baseContent||JSON.stringify(state)!==baseContent||Date.parse(n.start)>Date.now()||Date.parse(n.end)<=Date.now())throw Error('اختر إعلاناً منشوراً وسارياً');
+    if(channel==='test'&&!$('device').value.trim())throw Error('حدّد جهاز الاختبار');
+    if(!confirm(productName+' • '+channel+' • '+n.texts.ar.title+'؟'))return;
+    const file=await github('GET');
+    if(file.sha!==sha||channel!==$('channel').value||!state.notices.includes(n))throw Error('تغيّرت المراجعة أو القناة');
+    await backend({noticeId:n.id,revision:state.revision,...n.texts.ar,imageUrl:n.imageUrl||undefined,role:n.role||'all',testDevice:channel==='test'?$('device').value.trim():undefined});
+  });
+  window.mpBatch={
+    check(){requirePublisher();validate(state);return {productId,revision:state.revision,sha,content:JSON.stringify(state)}},
+    async publish(expected){
+      const check=this.check();
+      if(JSON.stringify(check)!==JSON.stringify(expected))throw Error('تغيّرت المسودة');
+      return $('publish').onclick();
+    }
+  };
+})();

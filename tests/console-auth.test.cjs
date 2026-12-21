@@ -41,7 +41,11 @@ function harness({editor = false, resto = false} = {}) {
       addEventListener: (type, callback) => listeners.set(type, callback),
       querySelector: () => ({cloneNode: () => ({style: {}, querySelector: () => ({getAttribute: () => 'M0 0L1 1'})})})
     },
-    window: {addEventListener() {}, open() {}},
+    window: {addEventListener() {}, open() {}, publisherStore:{
+      notify:'changed',get:async()=>saved.get('token')||'',
+      save:async(token,active)=>{if(!active())return false;saved.set('token',token);return true;},
+      clear:async token=>{if(!token||saved.get('token')===token)saved.delete('token');}
+    }},
     fetch: async (url, options) => {
       const endpoint = new URL(url).pathname.split('/stores-mobile-updates/')[1];
       const call = {endpoint, url, method: options.method, body: options.body && JSON.parse(options.body), token: options.headers.Authorization};
@@ -173,10 +177,10 @@ test('direct styling enables appearance, keeps a manual schedule and respects ex
   assert.equal(h.remote.state.appearance, null);
 });
 
-test('the dashboard removes device selectors, preserves old announcement audiences and defaults new ones to all', async () => {
+test('the dashboard provides device selectors, preserves old announcement audiences and defaults new ones to all', async () => {
   assert.match(source, /<title>داش بورد ستورز<\/title>/);
   assert.match(source, /<h1 id="productTitle">لوحة إعلانات ستورز<\/h1>/);
-  assert.doesNotMatch(source, /<select\b[^>]*\bid="(?:role|targetRole)"/);
+  assert.match(source, /<select\b[^>]*\bid="audience"/);
   const h = harness({editor: true});
   h.remote.state.notices = [{
     id: 'old', start: '2026-11-21T11:00:00Z', end: '2026-11-29T11:00:00Z', role: 'terminal',
@@ -211,7 +215,7 @@ test('a read-only token can read public content but is rejected before saving or
 for (const status of [401, 403]) test('HTTP ' + status + ' credential rejection preserves draft and recovers with a replacement token', async () => {
   const h = harness(); await h.connect(); h.edit(); const before = h.snapshot();
   h.controls.putError = denied(status); await h.publish();
-  assert.equal(h.saved.size, 0); assert.equal(h.$('publish').disabled, true); assert.equal(h.$('token').hidden, false);
+  assert.equal(h.saved.size, status === 403 ? 1 : 0); assert.equal(h.$('publish').disabled, true); assert.equal(h.$('token').hidden, false);
   assert.deepEqual(h.snapshot().state, before.state); assert.deepEqual(h.snapshot().uploads, before.uploads);
   h.controls.putError = null; await h.connect('synthetic-replacement-token');
   assert.deepEqual(h.snapshot().state, before.state); assert.equal(h.$('title').value, 'unsaved form text');
@@ -318,7 +322,7 @@ test('the printer publisher also rejects credentials and cannot continue after l
   const h = harness(); await h.connect(); h.controls.putError = denied();
   const template = JSON.stringify({stores: {schema: 1, id: 'sample', kind: 'sale', paper: 'a4', name: 'Synthetic'}});
   await assert.rejects(h.run('window.storesPrintPublisher.publish(' + JSON.stringify(template) + ')'));
-  assert.equal(h.saved.size, 0); assert.equal(h.$('token').hidden, false);
+  assert.equal(h.saved.size, 1); assert.equal(h.$('token').hidden, false);
   await assert.rejects(h.run('window.storesPrintPublisher.publish(' + JSON.stringify(template) + ')'));
   assert.equal(h.calls.filter(call => call.method === 'PUT').length, 1);
 });
@@ -342,7 +346,7 @@ test('revoked write access is detected again before any artwork or config upload
   assert.equal(h.calls.some(call => call.method === 'PUT'), false);
   assert.equal(h.$('publish').disabled, true);
   assert.equal(h.$('authRepair').hidden, false);
-  assert.equal(h.saved.size, 0);
+  assert.equal(h.saved.size, 1);
   assert.deepEqual(h.snapshot().state, before.state);
   assert.equal(h.$('title').value, 'unsaved form text');
   h.controls.probeError = null; await h.connect('synthetic-replacement-token');

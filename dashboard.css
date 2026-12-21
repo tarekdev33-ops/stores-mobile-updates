@@ -94,3 +94,9 @@ noscript a { color: #b5faf5; }
 [role=tab][aria-selected=true]{color:var(--accent,#66e3d6);border-color:currentColor;background:color-mix(in srgb,currentColor 13%,#0b151c)}
 @media(max-width:850px){.dashboard-header{grid-template-columns:1fr auto}[role=tablist]{grid-column:1/-1;grid-row:2}[role=tab]{flex:1;padding-inline:4px;min-width:0}}
 @media(max-width:420px){.dashboard-header{padding:10px;font-size:14px}}
+
+#batch{padding:6px clamp(16px,4vw,44px);border-bottom:1px solid #31434d}
+#batch summary{cursor:pointer;color:#b5faf5}
+#batch button{border:0;border-radius:8px;color:#08272b;background:#52cfc6;font:inherit;padding:7px 18px}
+#batch label{display:inline-block;margin:10px}
+#batch output{display:block;margin:6px 0}

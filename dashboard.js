@@ -55,3 +55,30 @@ tabs.forEach((tab, index) => {
 window.addEventListener('hashchange', fromLocation);
 window.addEventListener('popstate', fromLocation);
 fromLocation();
+
+const sendBatch=document.querySelector('#sendBatch');
+sendBatch.onclick=async()=>{
+ const report=document.querySelector('#batchReport');
+ sendBatch.disabled=true;
+ try{
+   const list=Array.from(document.querySelectorAll('#batch input:checked'),input=>{
+     const frame=document.getElementById('panel-'+input.value).firstElementChild;
+     const api=frame?.contentWindow?.mpBatch;
+     if(!api)throw Error('افتح التطبيق أولاً • '+input.value);
+     const info=api.check();
+     if(info.productId!==input.value)throw Error('تطبيق مختلف');
+     return {api,info};
+   });
+   if(!list.length)throw Error('حدّد تطبيقاً واحداً على الأقل');
+   const revisions=list.map(x=>x.info.productId+' → '+(x.info.revision+1));
+   if(!confirm('تأكيد النشر للجمهور؟\n'+revisions.join('\n')))return;
+   const results=[];
+   for(const {api,info} of list){
+     let ok=false;
+     try{ok=await api.publish(info)}catch{}
+     results.push(info.productId+' • '+(ok?'تم النشر':'توقّف، راجع التطبيق'));
+     report.textContent=results.join(' | ');
+   }
+ }catch(err){report.textContent=err.message}
+ finally{sendBatch.disabled=false}
+};
