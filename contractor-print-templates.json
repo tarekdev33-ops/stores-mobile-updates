@@ -1,1 +1,26 @@
-{"schema":1,"revision":0,"templates":[]}
+{
+  "schema": 1,
+  "revision": 1,
+  "product": "contractor",
+  "protocolVersion": 1,
+  "templates": [
+    {
+      "schema": 1,
+      "id": "qa_contractor_receipt",
+      "name": "QA contractor 1",
+      "kind": "receipt",
+      "paper": "a4",
+      "columns": [
+        "total",
+        "price",
+        "quantity",
+        "unit",
+        "name",
+        "code"
+      ],
+      "path": "contractor-assets/print-templates/qa_contractor_1.json",
+      "sha256": "12bb86d86e263252dfeae011dd25ff0f954b12f2464594cebf39bd7fd35dffa3",
+      "updatedAt": "2026-12-21T09:28:08.214Z"
+    }
+  ]
+}
