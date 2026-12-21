@@ -1,1 +1,26 @@
-{"schema":1,"revision":0,"templates":[]}
+{
+  "schema": 1,
+  "revision": 1,
+  "product": "resto",
+  "protocolVersion": 1,
+  "templates": [
+    {
+      "schema": 1,
+      "id": "qa_resto_receipt",
+      "name": "QA resto 1",
+      "kind": "receipt",
+      "paper": "a4",
+      "columns": [
+        "total",
+        "price",
+        "quantity",
+        "unit",
+        "name",
+        "code"
+      ],
+      "path": "resto-assets/print-templates/qa_resto_1.json",
+      "sha256": "73892b14cef259341466d63b64efe081a1fef49071d5dce50e6ad38c672bded4",
+      "updatedAt": "2026-12-21T09:28:14.483Z"
+    }
+  ]
+}
