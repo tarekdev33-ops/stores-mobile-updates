@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "revision": 27,
+  "revision": 28,
   "validUntil": "2027-02-01T00:00:00.000Z",
   "notices": [
     {
-      "id": "qa_stores_1",
+      "id": "qa_stores_2",
       "start": "2026-12-21T09:00:00.000Z",
       "end": "2026-12-28T09:00:00.000Z",
       "role": "all",
@@ -14,11 +14,11 @@
       "texts": {
         "ar": {
           "title": "اختبار stores",
-          "body": "قناة الاختبار المعزولة 1"
+          "body": "قناة الاختبار المعزولة 2"
         },
         "en": {
           "title": "QA stores",
-          "body": "Isolated test channel 1"
+          "body": "Isolated test channel 2"
         }
       },
       "minVersion": "0.1.0",
@@ -49,12 +49,14 @@
     "start": "2026-12-21T09:00:00.000Z",
     "end": "2026-12-28T09:00:00.000Z",
     "role": "all",
-    "brandMode": "color",
+    "brandMode": "image",
     "brandTarget": "both",
     "color": "#008987",
     "textColor": "#607b91",
-    "decoration": "gift",
-    "motion": true
+    "decoration": "crescent",
+    "motion": true,
+    "iconImageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/3caecc7d7a99b83382a7e46b25db4413ea4b889d/assets/campaigns/qa_20261221.webp",
+    "nameImageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/3caecc7d7a99b83382a7e46b25db4413ea4b889d/assets/campaigns/qa_20261221.webp"
   },
   "product": "stores",
   "protocolVersion": 1
