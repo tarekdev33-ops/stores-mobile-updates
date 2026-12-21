@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 10,
-  "validUntil": "2027-12-21T08:08:56.131Z",
+  "revision": 11,
+  "validUntil": "2027-12-21T08:13:00.862Z",
   "notices": [
     {
       "id": "notice_6d1ea7a8-705f-45b6-ab80-43004b120f55",
@@ -21,7 +21,7 @@
     "end": "2026-12-28T08:08:00.000Z",
     "role": "all",
     "color": "#ff8040",
-    "textColor": "#00ff00",
+    "textColor": "#ff8040",
     "brandMode": "color",
     "brandTarget": "both",
     "decoration": "gift",
