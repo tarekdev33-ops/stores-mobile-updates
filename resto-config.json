@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 14,
-  "validUntil": "2027-12-21T11:34:43.294Z",
+  "revision": 15,
+  "validUntil": "2027-12-21T11:35:23.764Z",
   "notices": [
     {
       "id": "qa_resto_2",
@@ -16,7 +16,7 @@
           "body": "قناة الاختبار المعزولة 2"
         },
         "en": {
-          "title": "resto QA • revision 14",
+          "title": "resto QA • revision 15",
           "body": "Isolated test channel 2"
         }
       },
