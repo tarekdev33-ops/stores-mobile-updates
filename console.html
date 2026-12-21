@@ -1,5 +1,67 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Cache-Control" content="no-store"><title>داش بورد ستورز</title>
-<style>[hidden]{display:none!important}:root{color-scheme:dark;font:16px system-ui;--teal:#4dcece}*{box-sizing:border-box}body{margin:0;background:#0e1921;color:#ecf5f7}main{max-width:1050px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:28px}h2{font-size:20px;color:var(--teal)}section{background:color-mix(in srgb,var(--teal) 7%,transparent);border:1px solid #34515f;border-radius:18px;padding:22px;margin:20px 0}label{display:block;margin:14px 0 5px}input,textarea,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #46616b;background:#101e29;color:inherit;max-width:100%}input,textarea,select{width:100%}textarea{min-height:100px}button{cursor:pointer;margin:5px 0;background:var(--teal);color:#092023;font-weight:650}button.secondary{background:transparent;color:#bfe9e6}button:disabled{opacity:.4;cursor:default}.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hint{color:#a8bec8;font-size:14px;line-height:1.8}#status{position:sticky;top:0;background:#0e1921;padding:10px;z-index:1;color:#6ae2ce;white-space:pre-wrap;max-height:26vh;overflow:auto;overflow-wrap:anywhere;line-height:1.6}.preview{border:1px dashed #4dcece;border-radius:12px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}.toolbar{display:flex;gap:12px;flex-wrap:wrap}#token{direction:ltr}details{margin:14px 0}#list button{display:block;width:100%;text-align:right;background:#142430;color:white}.check{display:flex;align-items:center;gap:9px}.check input{width:auto}svg{width:70px;height:70px;stroke:var(--teal);fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.brand{display:flex;align-items:center;gap:14px}a{color:#6ae2ce}@media(max-width:620px){.row{grid-template-columns:1fr}main{padding:14px}section{padding:17px}h1{font-size:22px}header{display:block}}</style>
+<style>[hidden]{display:none!important}:root{color-scheme:dark;font:16px system-ui;--teal:#4dcece}*{box-sizing:border-box}body{margin:0;background:#0e1921;color:#ecf5f7}main{max-width:1050px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:28px}h2{font-size:20px;color:var(--teal)}section{background:color-mix(in srgb,var(--teal) 7%,transparent);border:1px solid #34515f;border-radius:18px;padding:22px;margin:20px 0}label{display:block;margin:14px 0 5px}input,textarea,select,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #46616b;background:#101e29;color:inherit;max-width:100%}input,textarea,select{width:100%}textarea{min-height:100px}button{cursor:pointer;margin:5px 0;background:var(--teal);color:#092023;font-weight:650}button.secondary{background:transparent;color:#bfe9e6}button:disabled{opacity:.4;cursor:default}.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hint{color:#a8bec8;font-size:14px;line-height:1.8}#status{position:sticky;top:0;background:#0e1921;padding:10px;z-index:1;color:#6ae2ce;white-space:pre-wrap;max-height:26vh;overflow:auto;overflow-wrap:anywhere;line-height:1.6}.preview{border:1px dashed #4dcece;border-radius:12px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}.toolbar{display:flex;gap:12px;flex-wrap:wrap}#token{direction:ltr}details{margin:14px 0}#list button{display:block;width:100%;text-align:right;background:#142430;color:white}.check{display:flex;align-items:center;gap:9px}.check input{width:auto}svg{width:70px;height:70px;stroke:var(--teal);fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.brand{display:flex;align-items:center;gap:14px}a{color:#6ae2ce}@media(max-width:620px){.row{grid-template-columns:1fr}main{padding:14px}section{padding:17px}h1{font-size:22px}header{display:block}}</style><style>
+main>* , .row>* {min-width:0}section{overflow-wrap:anywhere;scroll-margin-top:65px}#status:empty{display:none}
+body:not(.stores){color:var(--ink);background:var(--paper)!important;color-scheme:light;--teal:var(--primary)}
+.contractor{--ink:#172e3b;--primary:#196c62;--paper:#f3f6f5;--card:white;--line:#dce7e5;--field:#f9fbfb;--mute:#536973}
+.resto{--ink:#233748;--primary:#00634f;--paper:#f7f8f6;--card:white;--line:#d5dfda;--field:white;--mute:#546875}
+body.zoumourd{--ink:#fcf2db;--primary:#ecbc63;--paper:#100e0b;--card:#1c1813;--line:#51402a;--field:#110f0d;--mute:#cebea3;color-scheme:dark;background:radial-gradient(ellipse at top,#352510,transparent 540px),#100e0b!important}
+body:not(.stores) main{max-width:1180px}
+body:not(.stores) section{background:var(--card);border-color:var(--line)}
+body:not(.stores) :is(input,textarea,select){background:var(--field);border-color:var(--line)}
+body:not(.stores) :is(.hint,summary){color:var(--mute)}
+body:not(.stores) :is(h2,a,button.secondary){color:var(--primary)}
+body:not(.stores) button{color:var(--card);border-color:var(--primary);background:var(--primary)}
+body:not(.stores) button.secondary{background:transparent;color:var(--primary)}
+body:not(.stores) #status{background:var(--paper);color:var(--primary)}
+body:not(.stores) .preview{border-color:var(--primary);background:var(--field)}
+body:not(.stores) #brandPreview{background:#12232b}
+body:not(.stores) #list button{background:var(--field);color:var(--ink);border-color:var(--line)}
+body:not(.stores) h1{margin:0;font-size:23px}
+body:not(.stores) h2{margin-top:0}
+body:not(.stores) #authRepair{border-color:var(--line)!important}
+body:not(.stores) .row{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.stores .metrics{background:#1b2d39;border-radius:16px;--line:#34515f}.stores .metrics b{color:#4dcece}.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.jump button{font-size:14px;padding:9px 14px;margin:0}
+.metrics{display:flex;align-items:center;text-align:center;padding:18px 0}
+.metrics span{flex:1;font-size:14px}
+.metrics b{display:block;font-size:24px;line-height:1.55}
+.metrics span+span{border-inline-start:1px solid var(--line)}
+.resto header{border-bottom:1px solid var(--line);padding-bottom:14px;color:var(--primary)}
+.resto .jump{display:grid;grid-template-columns:1fr 1fr}
+.resto .jump button{border-radius:13px;font-size:16px}
+.resto .metrics{background:white;border:1px solid var(--line);border-radius:19px}
+.resto .metrics b{color:var(--primary)}
+.resto #list button{border:none;border-bottom:1px solid var(--line);border-radius:0;padding:16px}
+.resto #list button:before{content:'●';color:#218469;margin-left:12px}
+.contractor .metrics{border-radius:23px;color:#fff;--line:#ffffff33;background:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(110deg,#1b504a,#142f3a);background-size:27px 27px,27px 27px,cover;padding:36px 0;box-shadow:0 10px 24px #132f3721;margin-top:22px}
+.contractor .metrics b{color:#f9dc97}
+.contractor section{box-shadow:0 4px 18px #1838430a;border-radius:20px}
+.contractor h2{border-right:4px solid #d6aa59;padding-right:10px}
+.contractor .jump button{flex:1;min-width:118px}
+.zoumourd .brand{margin:auto;flex-direction:column;text-align:center;color:#efc575}
+.zoumourd .brand img{width:93px}
+.zoumourd .jump{justify-content:center}
+.zoumourd .jump button{border-radius:25px}
+.zoumourd .metrics{border-block:1px solid #886932;margin:18px 0;color:#dac597}
+.zoumourd .metrics b{color:#ffdc95}
+.zoumourd section{border-radius:7px}
+.zoumourd h2:before{content:'◆';margin-left:10px;font-size:13px}
+@media(min-width:940px){
+ body:not(.stores) main{display:grid;gap:18px;align-items:start}
+ body:not(.stores) main>*{grid-column:1/-1;margin:0}
+ .contractor main{grid-template-columns:1fr 1fr}
+ .contractor main :is(#printingTools,#phonePush){grid-column:auto}
+ .resto main{grid-template-columns:1fr 1fr}
+ .resto main :is(.jump,.metrics){grid-column:auto;align-self:center}
+ .resto main :is(.access,#printingTools){grid-column:auto;align-self:stretch}
+ .zoumourd main{grid-template-columns:310px 1fr}
+ .zoumourd main .access{grid-column:1;grid-row:span 2}
+ .zoumourd main #printingTools,.zoumourd main .health{grid-column:1}
+ .zoumourd main .campaign{grid-column:2;grid-row:span 3}
+}
+@media(max-width:550px){.metrics span{font-size:12px}.jump button{flex:auto}body:not(.stores) section{padding:14px}body:not(.stores) h1{font-size:20px}}
+</style>
+
 <main><header><div class="brand"><svg id="storesMark" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 24V16Q10 10 16 10H24M76 10H84Q90 10 90 16V24M90 76V84Q90 90 84 90H76M24 90H16Q10 90 10 84V76M50 25L73 39V65L50 79L27 65V39ZM27 39L50 53L73 39M50 53V79"/></svg><div><h1 id="productTitle">لوحة إعلانات ستورز</h1></div></div></header><p class="hint" id="restoFeed" hidden>ملف نشر ريستو <a href="resto-config.json" target="_blank" rel="noopener" dir="ltr">resto-config.json</a></p><div id="status" role="status">جاري تحميل الإعدادات المنشورة…</div>
 <section><h2>اتصال النشر</h2><p class="hint">النشر يتطلب صلاحية الكتابة إلى مستودع <b dir="ltr">tarekdev33-ops/stores-mobile-updates</b>. استخدم رمز GitHub محدود الصلاحيات بصلاحية Contents: Read and write. يُحفظ الرمز محلياً على هذا المتصفح بعد نجاح الاتصال، وتستخدمه اللوحة تلقائياً عند فتحها. يمكنك مسحه بزر قطع الاتصال، وتحتاج إدخاله مرة واحدة في كل متصفح أو جهاز جديد. الإعلانات المنشورة عامة.</p><details><summary>إعدادات الرمز المطلوبة</summary><p class="hint">Resource owner: <b dir="ltr">tarekdev33-ops</b><br>Repository access: <b dir="ltr">Only select repositories → stores-mobile-updates</b><br>Repository permissions: <b dir="ltr">Contents → Read and write</b><br>أنشئ الرمز المحدود من حساب مالك المستودع؛ رموز المتعاونين المحدودة لا تدعم الكتابة هنا. القراءة العامة وحدها لا تثبت صلاحية النشر. لا ترسل الرمز لأي شخص.</p></details><p id="connectionState" class="hint" aria-live="polite">غير متصل</p><label id="tokenLabel" for="token">رمز النشر — أول اتصال</label><input id="token" type="password" maxlength="1024" autocomplete="off" spellcheck="false"><div class="toolbar"><button id="connect">اتصال</button><button id="disconnect" class="secondary">قطع اتصال جميع التطبيقات ومسح الرموز المحفوظة</button><a href="https://github.com/settings/personal-access-tokens/new?target_name=tarekdev33-ops&amp;name=Meta+Plus+publisher&amp;contents=write" target="_blank" rel="noopener noreferrer">إنشاء رمز محدود في GitHub</a><button id="repairConnection" class="secondary" type="button">مساعدة في إصلاح اتصال النشر</button></div><div id="authRepair" hidden role="region" aria-labelledby="authRepairTitle" style="border:1px solid #4dcece;border-radius:12px;padding:16px;margin-top:16px"><h3 id="authRepairTitle">إصلاح اتصال النشر — لا يحتاج نسخة موبايل جديدة</h3><p>GitHub رفض صلاحية الرمز. نجاح عرض الأخبار أو حفظ الرمز لا يعني السماح بالنشر.</p><ol><li>افتح GitHub بحساب <b dir="ltr">tarekdev33-ops</b>، صاحب مستودع الأخبار.</li><li><a href="https://github.com/settings/personal-access-tokens/new?target_name=tarekdev33-ops&amp;name=Meta+Plus+publisher&amp;contents=write" target="_blank" rel="noopener noreferrer">أنشئ رمز نشر محدوداً</a>: اختر <b dir="ltr">Only select repositories → stores-mobile-updates</b> ثم <b dir="ltr">Contents → Read and write</b>. إذا كان الرمز بانتظار اعتماد المؤسسة فلن يعمل قبل اعتماده.</li><li>انسخ الرمز إلى حقل اتصال النشر هنا واضغط اتصال. لن يظهر «متصل» إلا بعد فحص الكتابة فعلياً. لا ترسل الرمز لأي شخص.</li></ol><p class="hint">مسودتك والصور وحقول التحرير باقية في الصفحة. رمز مرفوض لا يمكن إصلاح صلاحياته بتحديث التطبيق أو تبديل الكمبيوتر؛ منح الصلاحية يتم في حساب GitHub. يمكنك أيضاً <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">مراجعة صلاحيات رمزك في GitHub</a> ثم إعادة الاتصال.</p></div></section>
 <section id="printingTools"><h2>نماذج الطباعة</h2><p class="hint">محرر pdfme للفواتير والسندات، A4 ورول 80 مم. صمّم ثم نزّل JSON أو انشر القالب، واستورده في التطبيق للطباعة محلياً دون اتصال. اتصل بحساب النشر أعلاه قبل النشر من المحرّر.</p><button type="button" id="openPrintDesigner">فتح محرّر نماذج الطباعة</button></section>
@@ -15,8 +77,8 @@ const $=id=>document.getElementById(id);
 const products={
  stores:['ستورز','Stores','#4dcece','#0e1921','1.0.1'],
  zoumourd:['زمرد','Zoumourd','#f4bd63','#211a13',''],
- contractor:['المقاول','Contractor','#89c2ff','#101c32','0.10.11'],
- resto:['ريستو','Resto','#ff9966','#251611','']
+ contractor:['المقاول','Contractor','#196c62','#f3f6f5','0.10.11'],
+ resto:['ريستو','Resto','#00634f','#f7f8f6','']
 };
 const productId=new URLSearchParams(location.search).get('app')??'stores';
 if(!Object.hasOwn(products,productId)){document.body.textContent='تطبيق غير معروف';throw Error('Unknown product')}
@@ -459,6 +521,59 @@ window.storesPrintPublisher={publish:async function(source){
 }};
 
 fresh();dates('appearance');connectionUi();
+document.body.className=productId;
+{
+ const root=document.querySelector('main');
+ const sections=[...root.querySelectorAll(':scope > section')];
+ const [access,printing,campaign,appearance,health,publishing,push]=sections;
+ access.classList.add('access');campaign.classList.add('campaign');health.classList.add('health');
+ const header=root.querySelector('header');
+ if(productId!=='stores'){
+ const mast=document.querySelector('.brand');
+ if(emerald){
+  const logo=document.createElement('img');logo.src='zoumourd.png';logo.alt='زمرد';mast.prepend(logo);
+ }else{
+  const symbol=document.createElement('div');
+  symbol.style.cssText='width:44px;height:44px;display:grid;place-items:center;background:var(--primary);border-radius:13px';
+  symbol.innerHTML='<svg style="width:29px;height:29px;stroke:'+(isResto?'white':'#ffce79')+';stroke-width:1.9" viewBox="0 0 32 32">'+(isResto?'<path d="M2 23h28M4 20a12 12 0 0124 0M16 8V5M13 5h6M7 27h18"/>':'<circle cx="16" cy="7" r="3"/><path d="M14 10L6 28M18 10l8 18M6 17q10 9 20 0"/>')+'</svg>';
+  mast.prepend(symbol);
+ }
+ $('productTitle').textContent=emerald?'زمرد':isResto?'RestoPlus':'المقاول +';
+ $('productTitle').after(document.createTextNode('إدارة الإعلانات والنشر'));
+ }
+ const jump=document.createElement('nav');jump.className='jump';
+ const metrics=document.createElement('div');metrics.className='metrics';
+ function summarize(){
+  const now=Date.now(),items=state.notices;
+  const counts=[items.length,items.filter(x=>Date.parse(x.start)<=now&&now<Date.parse(x.end)).length,items.filter(x=>Date.parse(x.start)>now).length];
+  metrics.replaceChildren(...['إعلانات المسودة','ضمن مدة العرض','مجدولة'].map((t,i)=>{
+   const el=document.createElement('span'),count=document.createElement('b');
+   el.textContent=t;count.textContent=counts[i];el.append(count);return el;
+  }));
+ }
+ new MutationObserver(summarize).observe($('json'),{childList:true});
+ queueMicrotask(summarize);
+ const targets=[[campaign,'الإعلانات'],[appearance,'المظهر'],[access,'الاتصال'],[printing,'الطباعة'],[health,'فحص العرض'],[publishing,'النشر'],[push,'الإشعارات']];
+ if(isResto)targets.unshift([campaign,'إعلان جديد']);
+ for(const [target,label] of targets){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  if(jump.children.length)b.className='secondary';
+  b.onclick=()=>{
+   if(label==='إعلان جديد'){
+    if(($('title').value||$('body').value||noticeImageUrl)&&!confirm('بدء إعلان جديد وتجاهل التعديلات غير المحفوظة؟'))return;
+    fresh();$('title').focus();
+   }
+   target.scrollIntoView({block:'start'});
+  };jump.append(b);
+ }
+ header.after(...(isResto?[jump,metrics]:[metrics,jump]));
+ if(isResto){access.before(campaign);campaign.after(appearance)}
+ if(emerald){access.after(campaign,printing,health)}
+}
+const firebaseLink=document.createElement('a');
+firebaseLink.href='https://console.firebase.google.com/';firebaseLink.target='_blank';firebaseLink.rel='noopener noreferrer';
+firebaseLink.textContent='فتح Firebase Console';$('phonePush').append(firebaseLink);
+
 const restoredToken=savedPublishToken()||sharedToken();
 if(restoredToken){connectPublisher(restoredToken,true)}
 else{
