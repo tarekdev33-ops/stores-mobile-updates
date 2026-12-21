@@ -95,11 +95,11 @@
       dates('appearance');brandOptions();appearanceEdited=true;draftTouched=true;schedule();
     });
   }
-  const build=({stores:'1.0.1+2256',zoumourd:'1.3.3+30',contractor:'0.12.0+27',resto:'0.2.21+2193'})[productId];
+  const build=({stores:'1.0.1+2256',zoumourd:'1.3.3+30',contractor:'0.12.0+27',resto:'0.2.27+2199'})[productId];
   const topics={stores:'stores_mobile',zoumourd:'zoumourd-news-v1',contractor:'contractor_mobile',resto:'restoplus_mobile'};
-  $('featureStatus').textContent=[brand,build,'v1',topics[productId],
+  $('featureStatus').textContent=[brand,build,'v1',testChannel?'أجهزة اختبار معتمدة فقط':topics[productId],
     'إعلانات ومظهر وقوالب • اختبار الملفات فقط',
-    isResto?'إصدار الإدارة 0.2.27 أحدث من المصدر المتاح':'يلزم اختبار الجهاز قبل الإصدار'].join(' • ');
+    'يلزم اختبار الجهاز قبل الإصدار'].join(' • ');
   run('productCheck',async()=>{
     const baseUrl=rawRoot;
     const output=$('publicHealth');
@@ -259,17 +259,28 @@
     if(data.accepted!==true)throw Error('لم يتأكد قبول الإرسال');
     $('deliveryOutput').textContent=data.duplicate?'تم قبول هذا الإرسال مسبقاً':'قبل Firebase الطلب. لا يوجد تأكيد استلام بعد.';
   }
+  function pushFields(n,revision,channel,device){
+    const {title,body}=n.texts.ar;
+    if(typeof title!=='string'||!title.trim()||title.length>100||typeof body!=='string'||body.length>1500)
+      throw Error('يتطلب إشعار الهاتف عنواناً حتى 100 حرف ونصاً حتى 1500 حرف. يبقى الإعلان المنشور دون تعديل.');
+    if(n.imageUrl){
+      validateImage(n.imageUrl);
+      if(n.imageUrl.length>1024||new URL(n.imageUrl).hash)throw Error('رابط صورة الإشعار طويل أو يحتوي على جزء غير مدعوم');
+    }
+    if(channel==='test'&&!/^[a-zA-Z0-9_-]{1,64}$/.test(device))throw Error('حدّد اسم جهاز اختبار معتمد');
+    return {noticeId:n.id,revision,title,body,imageUrl:n.imageUrl||undefined,role:n.role||'all',testDevice:channel==='test'?device:undefined};
+  }
   run('probe',()=>backend());
   run('dispatch',async()=>{
     requirePublisher();
     const n=selected(),channel=$('channel').value,device=$('device').value.trim(),operator=$('operator').value;
     const revision=state.revision,original=JSON.stringify(state);
     if(!baseContent||JSON.stringify(state)!==baseContent||Date.parse(n.start)>Date.now()||Date.parse(n.end)<=Date.now())throw Error('اختر إعلاناً منشوراً وسارياً');
-    if(channel==='test'&&!device)throw Error('حدّد جهاز الاختبار');
+    const fields=pushFields(n,revision,channel,device);
     if(!confirm(productName+' • '+channel+(channel==='test'?' • '+device:'')+' • '+n.texts.ar.title+'؟'))return;
     const file=await github('GET');
     if(file.sha!==sha||channel!==$('channel').value||device!==$('device').value.trim()||operator!==$('operator').value||original!==JSON.stringify(state)||!state.notices.includes(n)||Date.now()>=Date.parse(n.end))throw Error('تغيّرت المراجعة أو القناة');
-    await backend({noticeId:n.id,revision,...n.texts.ar,imageUrl:n.imageUrl||undefined,role:n.role||'all',testDevice:channel==='test'?device:undefined});
+    await backend(fields);
   });
   window.mpBatch={
     check(){requirePublisher();validate(state);if(appearanceEdited)throw Error("احفظ تعديلات المظهر أولاً");return {productId,publishBranch,revision:state.revision,sha,content:JSON.stringify(state),generation:connectionGeneration}},

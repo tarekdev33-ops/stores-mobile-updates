@@ -10,7 +10,7 @@ const resolve=(search)=>{
  return vm.runInNewContext('({productId,publishBranch,configPath,rawRoot,channelLocked})',env);
 };
 test('channel allowlist cannot route an invalid selector to main',()=>{
- for(const name of ['stores','zoumourd','contractor']){
+ for(const name of ['stores','zoumourd','contractor','resto']){
   const qa=resolve('?app='+name+'&channel=test');
   assert.equal(qa.publishBranch,'qa/mp-integration-20261221');
   assert.equal(qa.rawRoot.endsWith('/'+qa.publishBranch+'/'),true);
@@ -75,4 +75,19 @@ test('dispatch cannot cross the dashboard channel even if a disabled selector is
    vm.runInNewContext(tools.slice(tools.indexOf('async function backend'),tools.indexOf("run('probe'")),ctx);
    await assert.rejects(ctx.backend({}),/تحقق/);assert.equal(sent,false);
  }
+});
+
+test('dispatch extracts only approved text fields and enforces provider limits',()=>{
+ const ctx={URL,validateImage:()=>{}};
+ vm.runInNewContext(tools.slice(tools.indexOf('function pushFields'),tools.indexOf("run('probe'")),ctx);
+ const n={id:'expected',role:'terminal',texts:{ar:{title:'A',body:'B',noticeId:'wrong',revision:888,token:'wrong'}}};
+ const build=()=>ctx.pushFields(n,10,'test','approved_1');
+ const out=build();assert.equal(out.noticeId,'expected');assert.equal(out.revision,10);assert.equal(out.token,undefined);
+ assert.equal(out.testDevice,'approved_1');assert.equal(out.role,'terminal');
+ assert.equal(ctx.pushFields(n,10,'production','ignored').testDevice,undefined);
+ assert.throws(()=>ctx.pushFields(n,10,'test','a/b'));
+ n.imageUrl='https://example.invalid/a#other';assert.throws(build);
+ n.imageUrl='https://example.invalid/'+'a'.repeat(1024);assert.throws(build);
+ n.imageUrl='';n.texts.ar.title='x'.repeat(101);assert.throws(build);
+ n.texts.ar.title='A';n.texts.ar.body='x'.repeat(1501);assert.throws(build);
 });

@@ -12,7 +12,7 @@ function launch(search,publisher){
  return prevented;
 }
 test('an open print designer cannot publish through an unrelated product or channel',()=>{
- for(const productId of ['stores','contractor','zoumourd']){
+ for(const productId of ['stores','contractor','zoumourd','resto']){
   const editor='?app='+productId;
   const qa={productId,publishBranch:'qa/mp-integration-20261221'},prod={productId,publishBranch:'main'};
   assert.equal(launch(editor,prod),0);

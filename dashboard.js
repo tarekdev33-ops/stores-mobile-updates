@@ -8,7 +8,6 @@ if(qa){
   modeLink.textContent='العودة إلى النشر العام';
   modeLink.href='?channel=production';
   document.querySelector('#channelTitle').textContent='اختبار معزول • QA';
-  document.querySelector('#batch input[value="resto"]').disabled=true;
   for(const panel of document.querySelectorAll('[role="tabpanel"]'))panel.dataset.dashboard+='&channel=test';
 }
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));

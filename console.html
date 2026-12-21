@@ -109,7 +109,7 @@ if(targetChannels.length>1 || (targetChannels.length && !['test','production'].i
 }
 const testChannel=targetChannels[0]==='test';
 const publishBranch=testChannel?'qa/mp-integration-20261221':'main';
-const channelLocked=testChannel&&productId==='resto';
+const channelLocked=false; // All four verified app sources now support the isolated branch.
 if(query.getAll('app').length>1||!Object.hasOwn(products,productId)){document.body.textContent='تطبيق غير معروف';throw Error('Unknown product')}
 const [productName,brand,accent,base,version]=products[productId];
 const isResto=productId==='resto', emerald=productId==='zoumourd';
@@ -630,9 +630,13 @@ document.body.className=productId;
  if(isResto){access.before(campaign);campaign.after(appearance)}
  if(emerald){access.after(campaign,printing,health)}
 }
+if(testChannel){
+ $('phonePush').querySelector('p').textContent='اختبار معزول. الإرسال إلى جهاز اختبار معتمد بالاسم فقط. لا ترسل إلى جمهور التطبيق.';
+}else{
 const firebaseLink=document.createElement('a');
 firebaseLink.href='https://console.firebase.google.com/';firebaseLink.target='_blank';firebaseLink.rel='noopener noreferrer';
 firebaseLink.textContent='فتح Firebase Console';$('phonePush').append(firebaseLink);
+}
 
 async function restoreConnection(){
  const openedAt=connectionGeneration;
@@ -648,4 +652,4 @@ else{
 }
 }
 restoreConnection();
-</script><script src="campaign-tools.js?v=mp3"></script></html>
+</script><script src="campaign-tools.js?v=mp4"></script></html>

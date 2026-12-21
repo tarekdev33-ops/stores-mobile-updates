@@ -41,7 +41,7 @@ const mpDesigner = (() => {
    let allowed=false;
    try {
      const publisher=window.opener?.storesPrintPublisher;
-     allowed=publisher?.productId===id&&publisher.publishBranch===(qa?'qa/mp-integration-20261221':'main')&&!(id==='resto'&&qa);
+     allowed=publisher?.productId===id&&publisher.publishBranch===(qa?'qa/mp-integration-20261221':'main');
    }catch{}
    if(!allowed){
      event.preventDefault();event.stopImmediatePropagation();
