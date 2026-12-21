@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 30,
-  "validUntil": "2027-12-21T11:33:42.053Z",
+  "revision": 31,
+  "validUntil": "2027-12-21T11:35:02.254Z",
   "notices": [
     {
       "id": "qa_stores_2",
@@ -16,7 +16,7 @@
           "body": "قناة الاختبار المعزولة 2"
         },
         "en": {
-          "title": "stores QA • revision 30",
+          "title": "stores QA • revision 31",
           "body": "Isolated test channel 2"
         }
       },
