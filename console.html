@@ -105,7 +105,7 @@ if(productId!=='stores'){
  $('appearanceDisplayHint').textContent='يعتمد عرض المؤثرات على إصدار التطبيق.';
  $('deliveryHint').textContent='فحص الجدول والإصدار في المسودة. لا يؤكد وصول الإعلان إلى الجهاز.';
  $('publishingHint').textContent='وجهة النشر '+repo+' / '+configPath;
- $('phonePush').querySelector('p').textContent='إشعارات الهاتف تتطلب إعداد Firebase الخاص بتطبيق '+productName+' وتحديد موضوعه عند الإرسال.';
+ $('phonePush').querySelector('p').textContent='بعد ربط تطبيق '+productName+' بمشروع Firebase الخاص به، أرسل الإشعار إلى الموضوع '+({contractor:'contractor_mobile',resto:'restoplus_mobile',zoumourd:'zoumourd-news-v1'})[productId];
  $('restoFeed').hidden=!isResto;
  if(emerald){
   document.querySelectorAll('b[dir=ltr]').forEach(el=>el.textContent=el.textContent.replaceAll('stores-mobile-updates','zoumourd-mobile-updates'));
@@ -215,6 +215,7 @@ async function verifyPublisherWriteAccess(session){
 }
 function decode(s){return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)))}function encode(s){let b=new TextEncoder().encode(s);return btoa(Array.from(b,c=>String.fromCharCode(c)).join(''))}
 function readFeed(data){
+ if(Object.hasOwn(data,'product')&&data.product!==productId)throw Error('ملف الإعلانات يخص تطبيقاً آخر');
  if(productId!=='zoumourd')return data;
  if(data.schemaVersion!==1||!Array.isArray(data.announcements))throw Error('ملف زمرد غير صالح');
  const url=p=>{
@@ -403,7 +404,7 @@ $('publish').onclick=async()=>{
   const next=structuredClone(state);next.revision++;next.validUntil=new Date(Date.now()+365*864e5).toISOString();validate(next);
   const checked=await verifyPublisherWriteAccess(session);assertPublisherSession(session);
   if(checked.sha!==sourceSha){const conflict=Error('تغيرت الإعدادات المنشورة منذ فتح مسودتك؛ راجع آخر نسخة قبل النشر.');conflict.status=409;throw conflict;}
-  const outgoing=writeFeed(next);
+  const outgoing={...writeFeed(next),product:productId};
   await uploadReferenced(next,session);assertPublisherSession(session);
   const file=await github('PUT',{message:'Publish '+productId+' public campaigns revision '+next.revision,sha:sourceSha,branch:'main',content:encode(JSON.stringify(outgoing,null,2)+'\n')},configPath,session);
   assertPublisherSession(session);
