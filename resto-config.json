@@ -1,30 +1,30 @@
 {
   "schema": 1,
-  "revision": 13,
-  "validUntil": "2027-02-01T00:00:00.000Z",
+  "revision": 14,
+  "validUntil": "2027-12-21T11:34:43.294Z",
   "notices": [
     {
       "id": "qa_resto_2",
       "start": "2026-12-21T09:00:00.000Z",
       "end": "2026-12-28T09:00:00.000Z",
       "role": "all",
-      "priority": 8,
+      "priority": 9,
       "popup": true,
-      "repeatDays": 1,
       "texts": {
         "ar": {
           "title": "اختبار resto",
           "body": "قناة الاختبار المعزولة 2"
         },
         "en": {
-          "title": "QA resto",
+          "title": "resto QA • revision 14",
           "body": "Isolated test channel 2"
         }
       },
+      "url": "https://github.com/tarekdev33-ops/stores-mobile-updates",
       "minVersion": "0.1.0",
       "maxVersion": "9.9.9",
-      "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/3caecc7d7a99b83382a7e46b25db4413ea4b889d/assets/resto-campaigns/qa_20261221.webp",
-      "url": "https://github.com/tarekdev33-ops/stores-mobile-updates"
+      "repeatDays": 1,
+      "imageUrl": "https://raw.githubusercontent.com/tarekdev33-ops/stores-mobile-updates/3caecc7d7a99b83382a7e46b25db4413ea4b889d/assets/resto-campaigns/qa_20261221.webp"
     },
     {
       "id": "next_resto",
