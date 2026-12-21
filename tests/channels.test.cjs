@@ -31,3 +31,48 @@ test('the status panel keeps unknown, zero, accepted, receipt and read values se
  env.displayStatus({accepted:undefined,reads:-1});
  assert.equal(nodes.eventMetrics.children.every(c=>c.children[1].textContent==='—'),true);
 });
+
+test('duplicate product selectors cannot target a different feed',()=>{
+ assert.throws(()=>resolve('?app=stores&app=zoumourd'));
+ assert.throws(()=>resolve('?app=unknown'));
+});
+test('catalog recovery rejects damaged, cross-product or mismatched template files before writing',async()=>{
+ const {createHash,webcrypto}=require('node:crypto');
+ const meta={schema:1,id:'invoice',kind:'sale',paper:'a4',name:'Test'};
+ const template={product:'stores',protocolVersion:1,stores:meta,schemas:[[]],basePdf:{width:210}};
+ const item={...meta,path:'assets/print-templates/a.json'};
+ const catalog={schema:1,product:'stores',revision:2,templates:[item]};
+ const commit='9'.repeat(40);
+ let payload;
+ function stage(t){
+   payload=Buffer.from(JSON.stringify(t));
+   item.sha256=createHash('sha256').update(payload).digest('hex');
+ }
+ const ctx={crypto:webcrypto,TextDecoder,printPath:p=>p,productId:'stores',repo:'owner/repo',
+   assertPublisherSession(){},publishBranch:'qa/isolated',AbortSignal:{timeout:()=>undefined},
+   githubApi:async(method,path)=>{assert.equal(method,'GET');assert.equal(path,'git/ref/heads/qa/isolated');return {object:{sha:commit}}},
+   fetch:async(url,opts)=>{
+     assert.equal(url,'https://raw.githubusercontent.com/owner/repo/'+commit+'/assets/print-templates/a.json');
+     assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');
+     return {ok:true,headers:{get:()=>String(payload.length)},arrayBuffer:async()=>payload};
+   }};
+ vm.runInNewContext(tools.slice(tools.indexOf('function checkCatalog'),tools.indexOf('async function compare')),ctx);
+ stage(template);await ctx.verifyCatalogAssets(catalog,{});
+ payload[0]^=1;await assert.rejects(ctx.verifyCatalogAssets(catalog,{}));
+ for(const changed of [{product:'contractor'},{protocolVersion:2},{stores:{...meta,id:'different'}},{schemas:[]}]){
+   stage({...template,...changed});await assert.rejects(ctx.verifyCatalogAssets(catalog,{}));
+ }
+ assert.throws(()=>ctx.checkCatalog({...catalog,templates:[item,item]}));
+ assert.throws(()=>ctx.checkCatalog({...catalog,templates:[{...item,path:'assets/print-templates/../a.json'}]}));
+ assert.throws(()=>ctx.checkCatalog({...catalog,revision:Number.MAX_SAFE_INTEGER}));
+});
+test('dispatch cannot cross the dashboard channel even if a disabled selector is altered',async()=>{
+ for(const testChannel of [true,false]){
+   const channel={value:testChannel?'production':'test'};
+   let sent=false;
+   const ctx={channelLocked:false,deliveryOrigin:'https://example.invalid',deliveryChannel:testChannel?'test':'production',
+     $:id=>id==='channel'?channel:{value:'mp1_'+'a'.repeat(43)},fetch:async()=>{sent=true}};
+   vm.runInNewContext(tools.slice(tools.indexOf('async function backend'),tools.indexOf("run('probe'")),ctx);
+   await assert.rejects(ctx.backend({}),/تحقق/);assert.equal(sent,false);
+ }
+});

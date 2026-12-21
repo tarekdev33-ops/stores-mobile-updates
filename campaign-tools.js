@@ -138,6 +138,44 @@
     if(path!==historyFile())return;
     $('historyList').replaceChildren(...rows.map(x=>new Option(x.commit.author.date+' • '+x.sha.slice(0,8),x.sha)));
   });
+  function checkCatalog(catalog){
+    const prefix=printPath('assets/print-templates/');
+    if(catalog?.schema!==1||!Number.isSafeInteger(catalog.revision)||catalog.revision<0||
+      catalog.revision>=Number.MAX_SAFE_INTEGER||!Array.isArray(catalog.templates)||catalog.templates.length>100||
+      (catalog.product!==undefined&&catalog.product!==productId)||
+      (catalog.protocolVersion!==undefined&&(catalog.protocolVersion!==1||catalog.product!==productId)))throw Error('فهرس غير صالح');
+    const ids=new Set(),paths=new Set();
+    for(const item of catalog.templates){
+      if(typeof item?.path!=='string'||!item.path.startsWith(prefix)||!/^[-_a-zA-Z0-9]+\.json$/.test(item.path.slice(prefix.length))||
+        !/^[a-f0-9]{64}$/.test(item.sha256)||typeof item.id!=='string'||!/^[-_a-zA-Z0-9]{1,80}$/.test(item.id)||
+        ids.has(item.id)||paths.has(item.path))throw Error('قالب غير صالح');
+      ids.add(item.id);paths.add(item.path);
+    }
+  }
+  async function verifyCatalogAssets(catalog,session){
+    // Old catalogs refer to immutable files. They must still exist on the destination branch.
+    checkCatalog(catalog);
+    const ref=await githubApi('GET','git/ref/heads/'+publishBranch,undefined,session);
+    const commit=ref.object?.sha;
+    if(!/^[a-f0-9]{40}$/.test(commit))throw Error('تعذّر توثيق المراجعة');
+    for(const item of catalog.templates){
+      assertPublisherSession(session);
+      const response=await fetch('https://raw.githubusercontent.com/'+repo+'/'+commit+'/'+item.path,
+        {credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(20000)});
+      const limit=6*1024*1024;
+      if(!response.ok||Number(response.headers.get('content-length'))>limit)throw Error('تعذّر تنزيل القالب');
+      const bytes=new Uint8Array(await response.arrayBuffer());
+      if(bytes.length>limit)throw Error('قالب كبير جداً');
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+      if(hash!==item.sha256)throw Error('بصمة القالب غير متطابقة');
+      const template=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      if((template.product!==undefined&&template.product!==productId)||
+        (template.protocolVersion!==undefined&&(template.protocolVersion!==1||template.product!==productId))||
+        template.stores?.schema!==1||!['id','kind','paper','name'].every(key=>template.stores[key]===item[key])||
+        !Array.isArray(template.schemas)||!template.schemas.length||!template.basePdf)throw Error('محتوى القالب لا يطابق الفهرس');
+    }
+    assertPublisherSession(session);
+  }
   async function compare(){
     requirePublisher();
     const path=historyFile(),ref=$('historyList').value;
@@ -152,11 +190,7 @@
     else{
       latest=await github('GET',undefined,path,session);
       current=JSON.parse(decode(latest.content));prior=past;
-      for(const t of [prior,current]){
-        if(t.schema!==1||!Array.isArray(t.templates)||!Number.isSafeInteger(t.revision)||t.templates.length>100||
-          (t.product!==undefined&&t.product!==productId)||(t.protocolVersion!==undefined&&(t.protocolVersion!==1||t.product!==productId)))throw Error('فهرس غير صالح');
-        for(const item of t.templates)if(!item.path.startsWith(printPath('assets/print-templates/'))||!/^[-_a-zA-Z0-9]+\.json$/.test(item.path.slice(printPath('assets/print-templates/').length))||!/^[a-f0-9]{64}$/.test(item.sha256))throw Error('قالب غير صالح');
-      }
+      checkCatalog(prior);checkCatalog(current);
     }
     assertPublisherSession(session);
     $('historyOutput').textContent=JSON.stringify({current,prior},null,2);
@@ -170,15 +204,19 @@
       load({...prior,revision:current.revision});fresh();draftTouched=true;schedule();return;
     }
     if(!confirm('نشر الفهرس السابق كمراجعة جديدة؟'))return;
+    await verifyCatalogAssets(prior,session);
+    if(path!==historyFile()||printPublishing)throw Error('تغيّر الفهرس');
     const next={...prior,revision:current.revision+1,product:productId,protocolVersion:1};
     await github('PUT',{message:'Restore '+productId+' template catalog',sha:latest.sha,branch:publishBranch,content:encode(JSON.stringify(next))},path,session);
     status('تم استرجاع الفهرس');
   });
   // Set only after provisioning the independent service. Never read this from a URL or storage.
-  if(testChannel){$('channel').value='test';$('channel').disabled=true}
+  const deliveryChannel=testChannel?'test':'production';
+  $('channel').value=deliveryChannel;$('channel').disabled=true;
   const deliveryOrigin='';
   $('deliveryState').textContent=deliveryOrigin?'إحصائيات القبول والاستلام والقراءة':'خدمة الإرسال غير مهيأة. لا تتوفر إحصائيات.';
-  for(const id of ['operator','probe','dispatch'])$(id).disabled=!deliveryOrigin;
+  for(const id of ['operator','probe','dispatch'])$(id).disabled=!deliveryOrigin||channelLocked;
+  $('device').disabled=!testChannel||!deliveryOrigin||channelLocked;
   let requestIndex=0;
   function resetMetrics(){
     requestIndex++;
@@ -207,7 +245,7 @@
   }
   async function backend(body){
     const token=$('operator').value.trim(),channel=$('channel').value;
-    if(channelLocked||(testChannel&&channel!=='test')||!deliveryOrigin||!/^mp1_[\w-]{43}$/.test(token))throw Error('تحقق من إعدادات الإرسال');
+    if(channelLocked||channel!==deliveryChannel||!deliveryOrigin||!/^mp1_[\w-]{43}$/.test(token))throw Error('تحقق من إعدادات الإرسال');
     resetMetrics();
     const request=requestIndex;
     const res=await fetch(deliveryOrigin+'/v1/'+(body?'push':'status?product='+productId+'&channel='+channel),{
