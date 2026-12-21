@@ -1,1 +1,18 @@
-{"schema":1,"revision":1,"validUntil":"2028-01-01T00:00:00.000Z","notices":[],"appearance":null}
+{
+  "schema": 1,
+  "revision": 2,
+  "validUntil": "2027-12-21T07:36:05.795Z",
+  "notices": [],
+  "appearance": {
+    "start": "2026-12-21T07:18:00.000Z",
+    "end": "2026-12-28T07:19:00.000Z",
+    "role": "all",
+    "color": "#196c62",
+    "textColor": "#ff0000",
+    "brandMode": "color",
+    "brandTarget": "name",
+    "decoration": "none",
+    "motion": true
+  },
+  "product": "contractor"
+}
