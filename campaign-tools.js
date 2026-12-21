@@ -9,7 +9,7 @@
   };
   const selected=()=>{
     const i=$('edit').value;
-    if(!i||!state.notices[i])throw Error('اختر إعلاناً من القائمة');
+    if(i===''||!state.notices[i])throw Error('اختر إعلاناً من القائمة');
     return state.notices[i];
   };
   const db=new Promise((ok,fail)=>{
@@ -43,7 +43,21 @@
     clearTimeout(timer);
     timer=setTimeout(()=>{if(hasDraftChanges())save().catch(()=>status('تعذّر حفظ المسودة محلياً'))},650);
   };
-  window.onCampaignUpdate=schedule;
+  function ornaments(){
+    const el=$('brandPreview');
+    el.dataset.motion=String($('motion').checked);
+    el.dataset.ornament=({crescent:'☾',sparkles:'✦',gift:'🎁'})[$('decoration').value]||'';
+  }
+  window.onCampaignUpdate=()=>{schedule();ornaments()};
+  for(const k of ['motion','decoration'])$(k).addEventListener('change',ornaments);
+  ornaments();
+  window.addEventListener('online',async()=>{
+    const gen=connectionGeneration;
+    try {
+      const saved=await window.publisherStore.get(publishTokenKey);
+      if(saved&&gen===connectionGeneration&&!auth&&!publishing)await connectPublisher(saved,true);
+    }catch{status('تعذّر استرجاع جلسة النشر')}
+  });
   document.addEventListener('input',e=>{if(fields.includes(e.target.id))schedule()});
   document.addEventListener('change',e=>{if(e.target.type==='file')schedule()});
   run('saveLocal',save);
@@ -51,10 +65,11 @@
   run('restoreLocal',async()=>{
     const d=await get();
     if(!d||d.product!==productId)throw Error('لا توجد مسودة لهذا التطبيق');
-    if(d.baseSha&&baseSha!==d.baseSha)throw Error('تختلف المراجعة المنشورة. راجع النسخة الحالية قبل الاسترجاع.');
+    if(d.baseSha&&baseSha&&baseSha!==d.baseSha)throw Error('تختلف المراجعة المنشورة. راجع النسخة الحالية قبل الاسترجاع.');
     if(!confirm('استرجاع النسخة المحلية بدلاً من حقول التحرير الحالية؟'))return;
     validate(d.data);
-    const revision=state.revision;
+    const revision=baseSha?state.revision:d.data.revision;
+    if(!baseSha&&d.baseSha)baseSha=d.baseSha;
     uploads.clear();
     for(const [url,file] of d.uploads){
       if(!file.path.startsWith(artworkFolder)||url!=='https://raw.githubusercontent.com/'+repo+'/main/'+file.path)throw Error('مسار غير صالح');
@@ -79,6 +94,27 @@
       dates('appearance');brandOptions();appearanceEdited=true;draftTouched=true;schedule();
     });
   }
+  const build=({stores:'1.0.1+2256',zoumourd:'1.3.3+30',contractor:'0.11.0+25',resto:'0.2.21+2193'})[productId];
+  const topics={stores:'stores_mobile',zoumourd:'zoumourd-news-v1',contractor:'contractor_mobile',resto:'restoplus_mobile'};
+  $('featureStatus').textContent=[brand,build,'v1',topics[productId],
+    'إعلانات ومظهر وقوالب • اختبار الملفات فقط',
+    isResto?'إصدار الإدارة 0.2.27 أحدث من المصدر المتاح':'يلزم اختبار الجهاز قبل الإصدار'].join(' • ');
+  run('productCheck',async()=>{
+    const baseUrl='https://raw.githubusercontent.com/'+repo+'/main/';
+    const output=$('publicHealth');
+    const checks=await Promise.all([configPath,catalogFile].map(async path=>{
+      try{
+        const res=await fetch(baseUrl+path,{redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+        if(!res.ok)throw Error('HTTP '+res.status);
+        const body=await res.json();
+        if(path===configPath)validate(readFeed(body));
+        else if(body.schema!==1||!Array.isArray(body.templates)||!Number.isInteger(body.revision)||
+          (body.product!==undefined&&body.product!==productId)||(body.protocolVersion!==undefined&&(body.protocolVersion!==1||body.product!==productId)))throw Error('Invalid catalog');
+        return path+' • '+body.revision+' • '+new Date().toLocaleString();
+      }catch{ return path+' • تعذّر التحقق' }
+    }));
+    output.textContent=checks.join('\n');
+  });
   $('releaseVersion').value=version;
   $('releaseStatus').textContent=brand+' • '+version+' • '+configPath+' • '+catalogFile;
   run('releaseDraft',()=>{
@@ -164,7 +200,7 @@
     await backend({noticeId:n.id,revision:state.revision,...n.texts.ar,imageUrl:n.imageUrl||undefined,role:n.role||'all',testDevice:channel==='test'?$('device').value.trim():undefined});
   });
   window.mpBatch={
-    check(){requirePublisher();validate(state);return {productId,revision:state.revision,sha,content:JSON.stringify(state)}},
+    check(){requirePublisher();validate(state);if(appearanceEdited)throw Error("احفظ تعديلات المظهر أولاً");return {productId,revision:state.revision,sha,content:JSON.stringify(state),generation:connectionGeneration}},
     async publish(expected){
       const check=this.check();
       if(JSON.stringify(check)!==JSON.stringify(expected))throw Error('تغيّرت المسودة');
