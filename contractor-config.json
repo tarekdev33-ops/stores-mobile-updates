@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 7,
-  "validUntil": "2027-12-21T11:34:24.321Z",
+  "revision": 8,
+  "validUntil": "2027-12-21T11:36:12.959Z",
   "notices": [
     {
       "id": "qa_contractor_2",
@@ -16,7 +16,7 @@
           "body": "قناة الاختبار المعزولة 2"
         },
         "en": {
-          "title": "contractor QA • revision 7",
+          "title": "contractor QA • revision 8",
           "body": "Isolated test channel 2"
         }
       },
