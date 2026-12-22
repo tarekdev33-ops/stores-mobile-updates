@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 26,
-  "validUntil": "2027-12-21T07:40:14.955Z",
+  "revision": 27,
+  "validUntil": "2027-12-22T12:08:32.245Z",
   "notices": [
     {
       "id": "notice_34583233-3921-4085-a7f5-fa19dab4c2bd",
@@ -53,8 +53,9 @@
     "textColor": "#edf2f7",
     "brandMode": "color",
     "brandTarget": "icon",
-    "decoration": "sparkles",
+    "decoration": "crescent",
     "motion": true
   },
-  "product": "stores"
+  "product": "stores",
+  "protocolVersion": 1
 }
